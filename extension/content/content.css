@@ -1,0 +1,229 @@
+/*
+ * Hoard — Content Script Styles
+ * 
+ * Injected into X/Twitter pages. Uses vanilla CSS (no Tailwind)
+ * to avoid conflicts with X's own styles.
+ * All selectors are namespaced with .hoard- prefix.
+ */
+
+/* ───────────── CSS Custom Properties ───────────── */
+
+:root {
+  --hoard-primary: #6366f1;
+  --hoard-primary-hover: #818cf8;
+  --hoard-primary-glow: rgba(99, 102, 241, 0.25);
+  --hoard-success: #10b981;
+  --hoard-success-glow: rgba(16, 185, 129, 0.25);
+  --hoard-error: #ef4444;
+  --hoard-text: #e7e9ea;
+  --hoard-text-dim: #71767b;
+  --hoard-bg-toast: rgba(15, 15, 20, 0.95);
+  --hoard-border: rgba(255, 255, 255, 0.08);
+  --hoard-radius: 12px;
+  --hoard-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ───────────── Clip Button ───────────── */
+
+.hoard-clip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  outline: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: all 0.2s ease;
+  margin-left: 4px;
+}
+
+.hoard-clip-btn__inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  color: var(--hoard-text-dim);
+  font-family: var(--hoard-font);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.hoard-clip-btn__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hoard-clip-btn__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.hoard-clip-btn__label {
+  line-height: 1;
+}
+
+/* ── Hover State ── */
+
+.hoard-clip-btn:hover .hoard-clip-btn__inner {
+  color: var(--hoard-primary-hover);
+  background: var(--hoard-primary-glow);
+}
+
+.hoard-clip-btn:hover .hoard-clip-btn__icon {
+  transform: scale(1.15);
+}
+
+/* ── Active / Press State ── */
+
+.hoard-clip-btn:active .hoard-clip-btn__icon {
+  transform: scale(0.85);
+}
+
+/* ── Loading State ── */
+
+.hoard-clip-btn--loading .hoard-clip-btn__inner {
+  color: var(--hoard-primary);
+  pointer-events: none;
+}
+
+.hoard-clip-btn--loading .hoard-clip-btn__icon {
+  animation: hoard-spin 0.8s linear infinite;
+}
+
+@keyframes hoard-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ── Saved State ── */
+
+.hoard-clip-btn--saved .hoard-clip-btn__inner {
+  color: var(--hoard-primary);
+}
+
+.hoard-clip-btn--saved .hoard-clip-btn__icon svg {
+  fill: var(--hoard-primary);
+  stroke: var(--hoard-primary);
+}
+
+.hoard-clip-btn--saved:hover .hoard-clip-btn__inner {
+  background: var(--hoard-primary-glow);
+}
+
+/* ── Save Animation ── */
+
+@keyframes hoard-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+
+.hoard-clip-btn--saved .hoard-clip-btn__icon {
+  animation: hoard-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ───────────── Toast ───────────── */
+
+.hoard-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 999999;
+  transform: translateY(120%) scale(0.95);
+  opacity: 0;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+  font-family: var(--hoard-font);
+}
+
+.hoard-toast--visible {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  pointer-events: all;
+}
+
+.hoard-toast__content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  background: var(--hoard-bg-toast);
+  border: 1px solid var(--hoard-border);
+  border-radius: var(--hoard-radius);
+  box-shadow: 
+    0 20px 60px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+    0 0 40px var(--hoard-primary-glow);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.hoard-toast__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.hoard-toast--success .hoard-toast__icon {
+  background: var(--hoard-success-glow);
+  color: var(--hoard-success);
+}
+
+.hoard-toast--error .hoard-toast__icon {
+  background: rgba(239, 68, 68, 0.2);
+  color: var(--hoard-error);
+}
+
+.hoard-toast__text {
+  color: var(--hoard-text);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.hoard-toast__action {
+  background: none;
+  border: none;
+  color: var(--hoard-primary-hover);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: background 0.2s;
+  white-space: nowrap;
+  font-family: var(--hoard-font);
+}
+
+.hoard-toast__action:hover {
+  background: var(--hoard-primary-glow);
+}
+
+/* ───────────── Responsive ───────────── */
+
+@media (max-width: 600px) {
+  .hoard-clip-btn__label {
+    display: none;
+  }
+
+  .hoard-toast {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+  }
+
+  .hoard-toast__content {
+    width: 100%;
+  }
+}
